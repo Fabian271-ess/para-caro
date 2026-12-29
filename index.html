@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tengo una pregunta para ti</title>
+<meta name="claude:search" content="Una carta interactiva para pedirle a alguien que sea tu novia. Se abre un sobre, se llena un corazón a toques, aparece la pregunta y al decir que sí llueven corazones.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--f1:#ffd9e4;--f2:#cfdcff;--papel:#fffdf9;--tinta:#2b2458;--rojo:#d92d55;--rosa:#f58aa4;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--f1:#3a1c46;--f2:#141a3d;--papel:#2a2550;--tinta:#f4efff;color-scheme:dark}}
+:root[data-theme="dark"]{--f1:#3a1c46;--f2:#141a3d;--papel:#2a2550;--tinta:#f4efff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:linear-gradient(160deg,var(--f1),var(--f2));color:var(--tinta);font-family:Nunito,sans-serif;display:grid;place-items:center;padding:20px;text-align:center;overflow-x:hidden;touch-action:manipulation}
+button{font:700 1.05rem Nunito,sans-serif;border:0;border-radius:99px;padding:12px 26px;cursor:pointer;color:var(--tinta)}
+button:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+section{animation:entra .6s cubic-bezier(.2,1.4,.4,1);width:min(420px,100%)}
+.carta{background:var(--papel);border-radius:18px;padding:32px 22px;box-shadow:0 20px 50px #5b1f5533}
+h1{font:600 clamp(2.3rem,11vw,3.3rem)/1.05 Caveat,cursive;margin:0 0 14px}
+p{line-height:1.6}
+#sobre{width:min(300px,85vw);aspect-ratio:3/2;background:var(--rosa);position:relative;border-radius:12px;padding:0;margin:auto;display:block;animation:flota 2.5s ease-in-out infinite}
+#solapa{position:absolute;inset:0;background:#e96e8d;clip-path:polygon(0 0,100% 0,50% 60%);transform-origin:top;transition:transform .7s}
+#sello{position:absolute;left:50%;top:60%;translate:-50% -50%;width:56px;height:56px;line-height:56px;border-radius:50%;background:var(--rojo);color:#fff;font-size:1.8rem}
+.abierto #solapa{transform:rotateX(180deg)}
+#corazon{background:none;font-size:9rem;line-height:1;padding:0;color:transparent;background-image:linear-gradient(to top,var(--rojo) var(--p,0%),#8885 var(--p,0%));-webkit-background-clip:text;background-clip:text;transition:transform .15s}
+#corazon:active{transform:scale(1.15)}
+.fila{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:24px}
+.rojo{background:var(--rojo);color:#fff}
+.suave{background:var(--f2)}
+#no{transition:transform .25s}
+.h{position:fixed;pointer-events:none;color:var(--rojo);animation:sube 1.8s ease-out forwards;z-index:5}
+[hidden]{display:none!important}
+@keyframes entra{from{opacity:0;transform:scale(.8)}}
+@keyframes flota{50%{transform:translateY(-12px) rotate(-2deg)}}
+@keyframes sube{to{transform:translate(var(--x),-240px) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.h{display:none}}
+</style>
+</head>
+<body>
+<section id="p1">
+  <h1>Te llegó una carta</h1>
+  <button id="sobre" aria-label="Abrir la carta"><span id="solapa"></span><span id="sello">♥</span></button>
+  <p>Tócala para abrirla</p>
+</section>
+<section id="p2" class="carta" hidden>
+  <h1>Antes de preguntarte…</h1>
+  <p id="pista">Toca el corazón hasta llenarlo.</p>
+  <button id="corazon" aria-label="Llenar el corazón">♥</button>
+</section>
+<section id="p3" class="carta" hidden>
+  <h1 id="titulo"></h1>
+  <p>Hice este programa solo para ti, porque me gustas mucho y quería preguntártelo de una forma especial.</p>
+  <div class="fila"><button id="si" class="rojo">Sí</button><button id="no" class="suave">No</button></div>
+  <p id="aviso" aria-live="polite"></p>
+</section>
+<section id="p4" class="carta" hidden>
+  <h1>¡Me haces muy feliz!</h1>
+  <p>Toma una captura y envíamela. Hoy empieza nuestra historia.</p>
+  <p id="firma"></p>
+</section>
+<script>
+// Personaliza aquí
+const NOMBRE = "Caro", FIRMA = "Fabian";
+const $ = id => document.getElementById(id);
+const ver = n => ["p1","p2","p3","p4"].forEach(p => $(p).hidden = p !== n);
+function corazones(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement("span");
+    h.className = "h"; h.textContent = "♥";
+    h.style.cssText = `left:${x}px;top:${y}px;font-size:${14 + Math.random()*26}px;--x:${(Math.random()-.5)*260}px;animation-delay:${Math.random()*.3}s`;
+    document.body.append(h);
+    setTimeout(() => h.remove(), 2300);
+  }
+}
+addEventListener("pointerdown", e => corazones(e.clientX, e.clientY, 4));
+$("titulo").textContent = (NOMBRE ? NOMBRE + ", ¿" : "¿") + "quieres ser mi novia?";
+$("sobre").onclick = () => { $("sobre").classList.add("abierto"); setTimeout(() => ver("p2"), 800); };
+let toques = 0;
+const pistas = ["Así, sigue…", "Ya casi la mitad", "Un poquito más", "Falta uno"];
+$("corazon").onclick = () => {
+  if (toques >= 5) return;
+  $("corazon").style.setProperty("--p", ++toques * 20 + "%");
+  $("pista").textContent = pistas[toques - 1] || "¡Lleno!";
+  if (toques === 5) setTimeout(() => ver("p3"), 700);
+};
+const frases = ["¿Segura?", "Piénsalo otra vez", "Ese botón es tímido", "Mira qué bonito está el Sí", "Bueno… también puedes decírmelo en persona"];
+let intentos = 0;
+function escapar() {
+  $("aviso").textContent = frases[intentos++];
+  $("no").style.transform = intentos < frases.length ? `translate(${(Math.random()-.5)*150}px,${20+Math.random()*50}px)` : "none";
+  $("si").style.transform = `scale(${1 + intentos*.1})`;
+}
+$("no").onpointerenter = e => { if (e.pointerType === "mouse" && intentos < frases.length) escapar(); };
+$("no").onclick = () => {
+  if (intentos < frases.length) return escapar();
+  $("aviso").textContent = "Está bien. Gracias por leerlo, te quiero igual.";
+};
+$("si").onclick = () => {
+  ver("p4");
+  for (let i = 0; i < 12; i++) setTimeout(() => corazones(Math.random()*innerWidth, innerHeight*(.4+Math.random()*.6), 6), i*200);
+};
+$("firma").textContent = `Con cariño, ${FIRMA} ♥`;
+</script>
+</body>
+</html>
